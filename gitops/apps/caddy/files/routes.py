@@ -71,9 +71,6 @@ https://{host}:8443 {{
 
 def render(settings):
     parts = [(CONFIG / "Caddyfile").read_text()]
-    classes = {"caddy"}
-    if settings["acceptLegacyClass"]:
-        classes.add("nginx")
     pairs, updates, served = {}, [], set()
     for ns, rules in settings["routes"].items():
         for name, policy in rules.items():
@@ -85,7 +82,7 @@ def render(settings):
                     continue
                 raise
             spec = obj["spec"]
-            if spec.get("ingressClassName") not in classes:
+            if spec.get("ingressClassName") != "caddy":
                 continue
             for rule in spec["rules"]:
                 host = rule["host"]
