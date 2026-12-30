@@ -3,6 +3,6 @@ hosts:
   - status.lab.home.arpa
 image:
   repository: louislam/uptime-kuma
-  tag: "2.4.0"
+  tag: "2.5.14"
 storageClassName: longhorn-lab-single
 storageSize: 4Gi
