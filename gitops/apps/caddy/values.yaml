@@ -3,7 +3,7 @@ watcherImage: docker.io/library/python:3.14-alpine@sha256:9d944bbbe74e157fd2489f
 bouncerSecret: caddy-bouncers
 address: 192.168.80.30
 domain: lab.home.arpa
-publish: false
+publish: true
 acceptLegacyClass: true
 defaultClass: false
 # Only these named Ingresses and TLS Secrets may be read. Bind each host

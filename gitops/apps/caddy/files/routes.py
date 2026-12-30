@@ -5,7 +5,9 @@ import hashlib
 import json
 import os
 import re
+import signal
 import ssl
+import sys
 import time
 from pathlib import Path
 from urllib.error import HTTPError
@@ -138,6 +140,7 @@ def render(settings):
 
 
 def main():
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
     os.umask(0o077)
     settings = json.loads((CONFIG / "routes.json").read_text())
     active = RUN / "Caddyfile"
