@@ -38,10 +38,11 @@ spec:
   source:
     repoURL: https://homarr-labs.github.io/charts/
     chart: homarr
-    targetRevision: 8.19.0
+    targetRevision: 8.29.2
     helm:
       releaseName: homarr
       values: |
+        strategyType: Recreate
         env:
           TZ: America/New_York
           AUTH_PROVIDERS: credentials
