@@ -12,11 +12,13 @@ spec:
   source:
     repoURL: code.forgejo.org/forgejo-helm
     chart: forgejo
-    targetRevision: 17.1.0
+    targetRevision: 17.3.5
     helm:
       releaseName: forgejo
       values: |
         replicaCount: 1
+        image:
+          tag: "15.0.15"
         strategy:
           type: Recreate
         resources:
@@ -62,6 +64,14 @@ spec:
   destination:
     server: https://kubernetes.default.svc
     namespace: forgejo
+  # Keep the existing bootstrap password when Helm renders the upgraded chart.
+  ignoreDifferences:
+    - group: ""
+      kind: Secret
+      namespace: forgejo
+      name: forgejo-admin
+      jsonPointers:
+        - /data/password
   syncPolicy:
     automated:
       prune: true
@@ -69,3 +79,4 @@ spec:
     syncOptions:
       - CreateNamespace=true
       - ServerSideApply=true
+      - RespectIgnoreDifferences=true
