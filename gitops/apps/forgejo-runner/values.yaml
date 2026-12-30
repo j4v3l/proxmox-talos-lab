@@ -1,6 +1,6 @@
 image:
   repository: data.forgejo.org/forgejo/runner
-  tag: 12.10.2
+  tag: 13.3.0
 connectionSecretName: forgejo-runner-connection
 runnerLabel: lab-host:host
 hostAliases: []
