@@ -12,7 +12,7 @@ spec:
   source:
     repoURL: https://prometheus-community.github.io/helm-charts
     chart: kube-prometheus-stack
-    targetRevision: 86.1.0
+    targetRevision: 96.14.0
     helm:
       releaseName: monitoring
       values: |
@@ -37,6 +37,8 @@ spec:
         nodeExporter:
           enabled: false
         grafana:
+          deploymentStrategy:
+            type: Recreate
           ingress:
             enabled: true
             ingressClassName: caddy
