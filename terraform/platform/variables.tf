@@ -74,19 +74,19 @@ variable "cilium_chart_version" {
 variable "cert_manager_chart_version" {
   description = "cert-manager Helm chart version."
   type        = string
-  default     = "v1.21.4"
+  default     = "v1.22.0"
 }
 
 variable "metallb_chart_version" {
   description = "MetalLB Helm chart version."
   type        = string
-  default     = "0.16.1"
+  default     = "0.16.2"
 }
 
 variable "argocd_chart_version" {
   description = "Argo CD Helm chart version."
   type        = string
-  default     = "9.5.17"
+  default     = "10.21.1"
 }
 
 variable "rancher_chart_version" {
@@ -104,5 +104,5 @@ variable "longhorn_chart_version" {
 variable "metrics_server_chart_version" {
   description = "metrics-server Helm chart version."
   type        = string
-  default     = "3.13.0"
+  default     = "3.14.0"
 }
