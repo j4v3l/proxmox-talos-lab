@@ -12,7 +12,7 @@ spec:
   source:
     repoURL: https://grafana.github.io/helm-charts
     chart: alloy
-    targetRevision: 1.8.2
+    targetRevision: 1.17.0
     helm:
       releaseName: alloy
       values: |
@@ -51,7 +51,7 @@ spec:
               cpu: 50m
               memory: 128Mi
             limits:
-              memory: 256Mi
+              memory: 512Mi
   destination:
     server: https://kubernetes.default.svc
     namespace: monitoring

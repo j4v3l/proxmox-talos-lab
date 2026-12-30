@@ -4,4 +4,4 @@ hosts:
   - whoami.lab.home.arpa
 image:
   repository: traefik/whoami
-  tag: v1.11
+  tag: v1.12.0
