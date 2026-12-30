@@ -98,7 +98,7 @@ variable "rancher_chart_version" {
 variable "longhorn_chart_version" {
   description = "Longhorn Helm chart version used by local smoke bootstrap when gitops_repo_url is empty."
   type        = string
-  default     = "1.11.2"
+  default     = "1.13.1"
 }
 
 variable "metrics_server_chart_version" {
