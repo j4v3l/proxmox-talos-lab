@@ -30,7 +30,7 @@ spec:
           storageClass: longhorn-lab-single
         ingress:
           enabled: true
-          className: nginx
+          className: caddy
           hosts:
             - host: {{ include "talos-lab.sslipHost" (dict "root" . "name" "git") }}
               paths:

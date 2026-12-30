@@ -40,7 +40,7 @@ spec:
             longhorn.io/storage: "true"
         ingress:
           enabled: true
-          ingressClassName: nginx
+          ingressClassName: caddy
           host: {{ include "talos-lab.sslipHost" (dict "root" . "name" "longhorn") }}
           extraHosts:
             - {{ include "talos-lab.labHost" (dict "root" . "name" "longhorn") }}

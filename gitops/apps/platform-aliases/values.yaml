@@ -1,4 +1,4 @@
-ingressClassName: nginx
+ingressClassName: caddy
 aliases:
   - name: argocd
     namespace: argocd

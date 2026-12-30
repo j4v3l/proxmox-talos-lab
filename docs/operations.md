@@ -22,7 +22,7 @@ export KUBECONFIG="$(pwd)/../../_out/kubeconfig"
 kubectl get nodes -o wide
 kubectl -n kube-system get pods
 kubectl -n metallb-system get ipaddresspools,l2advertisements
-kubectl -n ingress-nginx get svc
+kubectl -n edge get svc,pods
 kubectl -n cattle-system get pods
 kubectl -n argocd get applications
 kubectl -n longhorn-system get pods

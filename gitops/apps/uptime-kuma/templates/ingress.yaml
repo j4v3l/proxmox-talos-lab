@@ -3,7 +3,7 @@ kind: Ingress
 metadata:
   name: uptime-kuma
 spec:
-  ingressClassName: nginx
+  ingressClassName: caddy
   rules:
 {{- range .Values.hosts }}
     - host: {{ . | quote }}

@@ -9,7 +9,7 @@ output "argocd_url" {
 }
 
 output "ingress_ip" {
-  description = "MetalLB IP assigned to ingress-nginx."
+  description = "MetalLB IP assigned to the GitOps-managed Caddy service."
   value       = var.ingress_load_balancer_ip
 }
 

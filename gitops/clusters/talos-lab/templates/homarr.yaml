@@ -70,7 +70,7 @@ spec:
             protocol: TCP
         ingress:
           enabled: true
-          ingressClassName: nginx
+          ingressClassName: caddy
           hosts:
             - host: {{ include "talos-lab.sslipHost" (dict "root" . "name" "homarr") }}
               paths:

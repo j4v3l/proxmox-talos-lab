@@ -151,38 +151,6 @@ resource "helm_release" "metallb_config" {
   ]
 }
 
-resource "helm_release" "ingress_nginx" {
-  name             = "ingress-nginx"
-  namespace        = "ingress-nginx"
-  create_namespace = true
-  repository       = "https://kubernetes.github.io/ingress-nginx"
-  chart            = "ingress-nginx"
-  version          = var.ingress_nginx_chart_version
-
-  wait    = true
-  timeout = 600
-
-  values = [
-    yamlencode({
-      controller = {
-        replicaCount = 2
-        ingressClassResource = {
-          default = true
-        }
-        service = {
-          type                  = "LoadBalancer"
-          loadBalancerIP        = var.ingress_load_balancer_ip
-          externalTrafficPolicy = "Local"
-        }
-      }
-    }),
-  ]
-
-  depends_on = [
-    helm_release.metallb_config,
-  ]
-}
-
 resource "helm_release" "argocd" {
   name             = "argo-cd"
   namespace        = "argocd"
@@ -204,7 +172,7 @@ resource "helm_release" "argocd" {
       server = {
         ingress = {
           enabled          = true
-          ingressClassName = "nginx"
+          ingressClassName = "caddy"
           hostname         = var.argocd_hostname
         }
       }
@@ -212,7 +180,7 @@ resource "helm_release" "argocd" {
   ]
 
   depends_on = [
-    helm_release.ingress_nginx,
+    helm_release.metallb_config,
   ]
 }
 
@@ -288,14 +256,14 @@ resource "helm_release" "longhorn" {
       }
       ingress = {
         enabled          = true
-        ingressClassName = "nginx"
+        ingressClassName = "caddy"
         host             = "longhorn.192.168.80.30.sslip.io"
       }
     }),
   ]
 
   depends_on = [
-    helm_release.ingress_nginx,
+    helm_release.metallb_config,
     kubernetes_namespace_v1.longhorn_system,
   ]
 }
@@ -312,7 +280,7 @@ resource "helm_release" "whoami" {
   timeout = 300
 
   depends_on = [
-    helm_release.ingress_nginx,
+    helm_release.metallb_config,
   ]
 }
 
@@ -333,7 +301,7 @@ resource "helm_release" "rancher" {
       bootstrapPassword = local.rancher_bootstrap_password
       replicas          = 1
       ingress = {
-        ingressClassName = "nginx"
+        ingressClassName = "caddy"
         tls = {
           source = "rancher"
         }
@@ -343,7 +311,7 @@ resource "helm_release" "rancher" {
 
   depends_on = [
     helm_release.cert_manager,
-    helm_release.ingress_nginx,
+    helm_release.metallb_config,
   ]
 }
 

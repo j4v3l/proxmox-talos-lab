@@ -39,7 +39,7 @@ spec:
         grafana:
           ingress:
             enabled: true
-            ingressClassName: nginx
+            ingressClassName: caddy
             hosts:
               - {{ include "talos-lab.sslipHost" (dict "root" . "name" "grafana") }}
               - {{ include "talos-lab.labHost" (dict "root" . "name" "grafana") }}
@@ -68,7 +68,7 @@ spec:
         prometheus:
           ingress:
             enabled: true
-            ingressClassName: nginx
+            ingressClassName: caddy
             hosts:
               - {{ include "talos-lab.sslipHost" (dict "root" . "name" "prometheus") }}
               - {{ include "talos-lab.labHost" (dict "root" . "name" "prometheus") }}
@@ -102,6 +102,21 @@ spec:
   destination:
     server: https://kubernetes.default.svc
     namespace: monitoring
+  # Helm generates a fresh password and checksum at render time. Preserve
+  # the live pair when Argo CD reconciles unrelated changes such as ingress.
+  ignoreDifferences:
+    - group: ""
+      kind: Secret
+      namespace: monitoring
+      name: monitoring-grafana
+      jsonPointers:
+        - /data/admin-password
+    - group: apps
+      kind: Deployment
+      namespace: monitoring
+      name: monitoring-grafana
+      jsonPointers:
+        - /spec/template/metadata/annotations/checksum~1secret
   syncPolicy:
     automated:
       prune: true
@@ -109,3 +124,4 @@ spec:
     syncOptions:
       - CreateNamespace=true
       - ServerSideApply=true
+      - RespectIgnoreDifferences=true

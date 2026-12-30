@@ -11,7 +11,7 @@ variable "cluster_vip" {
 }
 
 variable "ingress_load_balancer_ip" {
-  description = "MetalLB IP assigned to ingress-nginx."
+  description = "MetalLB IP assigned to the GitOps-managed Caddy service."
   type        = string
   default     = "192.168.80.30"
 }
@@ -81,12 +81,6 @@ variable "metallb_chart_version" {
   description = "MetalLB Helm chart version."
   type        = string
   default     = "0.16.1"
-}
-
-variable "ingress_nginx_chart_version" {
-  description = "ingress-nginx Helm chart version."
-  type        = string
-  default     = "4.15.1"
 }
 
 variable "argocd_chart_version" {

@@ -5,7 +5,7 @@ metadata:
   labels:
     app.kubernetes.io/name: whoami
 spec:
-  ingressClassName: nginx
+  ingressClassName: caddy
   rules:
     - host: {{ .Values.hostname | quote }}
       http:

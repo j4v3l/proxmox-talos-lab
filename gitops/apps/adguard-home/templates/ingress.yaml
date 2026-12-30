@@ -3,7 +3,7 @@ kind: Ingress
 metadata:
   name: adguard-home
 spec:
-  ingressClassName: nginx
+  ingressClassName: caddy
   rules:
 {{- range .Values.hosts }}
     - host: {{ . | quote }}

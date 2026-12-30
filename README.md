@@ -20,7 +20,7 @@ The lab targets your Proxmox server at `192.168.0.119` and a VLAN 80 Kubernetes 
 ## Platform Split
 
 - `terraform/infra` creates the Proxmox VMs and bootstraps Talos.
-- `terraform/platform` installs the base cluster services: Cilium, MetalLB, ingress-nginx, cert-manager, Rancher, Argo CD, and metrics-server.
+- `terraform/platform` installs the base cluster services: Cilium, MetalLB, cert-manager, Rancher, Argo CD, and metrics-server. Argo CD installs [Caddy and CrowdSec](docs/caddy-crowdsec.md).
 - `gitops/clusters/talos-lab` is the Argo CD app-of-apps overlay for the learning app layer.
 - `gitops/apps` contains local charts for small lab services and helper resources.
 
