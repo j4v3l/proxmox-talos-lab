@@ -1,0 +1,28 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: crowdsec-acquisition
+data:
+  acquis.yaml: |
+    source: kubernetes
+    namespace: {{ .Release.Namespace }}
+    selector: app.kubernetes.io/name=caddy
+    labels:
+      type: caddy
+  trusted-infrastructure.yaml: |
+    name: lab/trusted-infrastructure
+    description: Exempt the VPN administration client and cluster infrastructure
+    whitelist:
+      reason: lab infrastructure or VPN administrator
+      ip:
+        - "::1"
+        - "10.44.0.9"
+        - "192.168.80.103"
+        - "192.168.80.106"
+        - "192.168.80.107"
+        - "192.168.80.108"
+        - "192.168.80.109"
+      cidr:
+        - "127.0.0.0/8"
+        - "10.244.0.0/16"
+        - "10.96.0.0/12"
