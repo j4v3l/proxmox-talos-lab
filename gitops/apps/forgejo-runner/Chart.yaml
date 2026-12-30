@@ -2,5 +2,5 @@ apiVersion: v2
 name: forgejo-runner
 description: Minimal Forgejo runner for beginner lint and test workflows.
 type: application
-version: 0.1.0
+version: 0.2.0
 appVersion: "13.3.0"

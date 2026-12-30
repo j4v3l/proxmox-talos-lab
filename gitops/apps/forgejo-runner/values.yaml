@@ -3,5 +3,4 @@ image:
   tag: 13.3.0
 connectionSecretName: forgejo-runner-connection
 runnerLabel: lab-host:host
-hostAliases: []
-extraEnv: []
+instanceURL: http://forgejo-http:3000

@@ -6,6 +6,10 @@ metadata:
     app.kubernetes.io/name: forgejo-runner
 spec:
   replicas: 1
+  # A runner registration must have only one active daemon.
+  strategy:
+    type: Recreate
+  minReadySeconds: 10
   selector:
     matchLabels:
       app.kubernetes.io/name: forgejo-runner
@@ -14,26 +18,50 @@ spec:
       labels:
         app.kubernetes.io/name: forgejo-runner
     spec:
-      {{- with .Values.hostAliases }}
-      hostAliases:
-        {{- toYaml . | nindent 8 }}
-      {{- end }}
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
       containers:
         - name: forgejo-runner
           image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+          env:
+            - name: FORGEJO_RUNNER_UUID
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.connectionSecretName | quote }}
+                  key: FORGEJO_RUNNER_UUID
+            - name: FORGEJO_RUNNER_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.connectionSecretName | quote }}
+                  key: FORGEJO_RUNNER_TOKEN
           command:
             - /bin/sh
-            - -ec
+            - -euc
             - |
-              cat >/tmp/runner-config.yaml <<EOF
+              # Pass the connection once without leaving a config file or exporting it to jobs.
+              umask 077
+              runner_uuid=$FORGEJO_RUNNER_UUID
+              runner_token=$FORGEJO_RUNNER_TOKEN
+              unset FORGEJO_RUNNER_UUID FORGEJO_RUNNER_TOKEN
+              exec forgejo-runner daemon -c /dev/stdin <<EOF
               log:
                 level: info
               runner:
-                file: /data/.runner
                 capacity: 1
                 insecure: false
                 labels:
-                  - {{ .Values.runnerLabel }}
+                  - {{ .Values.runnerLabel | quote }}
               cache:
                 enabled: false
               host:
@@ -41,18 +69,10 @@ spec:
               server:
                 connections:
                   forgejo:
-                    url: ${FORGEJO_INSTANCE_URL}
-                    uuid: ${FORGEJO_RUNNER_UUID}
-                    token: ${FORGEJO_RUNNER_TOKEN}
+                    url: {{ .Values.instanceURL | quote }}
+                    uuid: "${runner_uuid}"
+                    token: "${runner_token}"
               EOF
-              exec forgejo-runner daemon -c /tmp/runner-config.yaml
-          envFrom:
-            - secretRef:
-                name: {{ .Values.connectionSecretName }}
-          {{- with .Values.extraEnv }}
-          env:
-            {{- toYaml . | nindent 12 }}
-          {{- end }}
           volumeMounts:
             - name: data
               mountPath: /data
