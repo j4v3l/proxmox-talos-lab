@@ -92,7 +92,7 @@ variable "argocd_chart_version" {
 variable "rancher_chart_version" {
   description = "Rancher Helm chart version."
   type        = string
-  default     = "2.14.2"
+  default     = "2.16.0"
 }
 
 variable "longhorn_chart_version" {
