@@ -6,6 +6,8 @@ metadata:
     app.kubernetes.io/name: adguard-home
 spec:
   replicas: 1
+  strategy:
+    type: Recreate
   selector:
     matchLabels:
       app.kubernetes.io/name: adguard-home
@@ -16,7 +18,7 @@ spec:
     spec:
       initContainers:
         - name: bootstrap-config
-          image: busybox:1.36
+          image: busybox:1.38
           command:
             - /bin/sh
             - -ec

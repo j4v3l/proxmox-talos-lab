@@ -2,4 +2,4 @@ apiVersion: v2
 name: crowdsec
 description: Local CrowdSec engine for Caddy with CrowdSec Console support
 version: 0.1.0
-appVersion: "1.8.2"
+appVersion: "1.8.3"
