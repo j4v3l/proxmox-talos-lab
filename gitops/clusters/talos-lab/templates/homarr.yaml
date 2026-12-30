@@ -38,7 +38,7 @@ spec:
   source:
     repoURL: https://homarr-labs.github.io/charts/
     chart: homarr
-    targetRevision: 8.29.2
+    targetRevision: 8.47.1
     helm:
       releaseName: homarr
       values: |
