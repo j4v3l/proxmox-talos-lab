@@ -43,10 +43,11 @@ spec:
               CROWDSEC_API_KEY="$(cat /keys/$HOSTNAME)"
               export CROWDSEC_API_KEY
               exec caddy run --config /run/edge/Caddyfile --adapter caddyfile
-          securityContext: &sandbox
+          securityContext:
             readOnlyRootFilesystem: true
             allowPrivilegeEscalation: false
-            capabilities: {drop: [ALL]}
+            # The upstream executable carries this file capability.
+            capabilities: {drop: [ALL], add: [NET_BIND_SERVICE]}
           ports:
             - {name: http, containerPort: 8080}
             - {name: https, containerPort: 8443}
@@ -73,7 +74,10 @@ spec:
         - name: routes
           image: {{ .Values.watcherImage }}
           command: ["python", "-B", "/etc/edge/routes.py"]
-          securityContext: *sandbox
+          securityContext:
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            capabilities: {drop: [ALL]}
           resources:
             requests: {cpu: 10m, memory: 24Mi}
             limits: {memory: 96Mi}
