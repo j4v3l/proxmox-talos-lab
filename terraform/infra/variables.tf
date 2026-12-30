@@ -61,7 +61,7 @@ variable "talos_version" {
 variable "kubernetes_version" {
   description = "Kubernetes version installed by Talos."
   type        = string
-  default     = "v1.35.5"
+  default     = "v1.37.4"
 }
 
 variable "install_disk" {
