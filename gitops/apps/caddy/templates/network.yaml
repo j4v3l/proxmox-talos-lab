@@ -1,0 +1,73 @@
+apiVersion: networking.k8s.io/v1
+kind: IngressClass
+metadata:
+  name: caddy
+  annotations:
+    ingressclass.kubernetes.io/is-default-class: {{ .Values.defaultClass | quote }}
+spec:
+  controller: lab.home.arpa/caddy
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: caddy
+spec:
+  {{- if .Values.publish }}
+  type: LoadBalancer
+  loadBalancerIP: {{ .Values.address }}
+  externalTrafficPolicy: Local
+  allocateLoadBalancerNodePorts: false
+  {{- else }}
+  type: ClusterIP
+  {{- end }}
+  selector:
+    app.kubernetes.io/name: caddy
+  ports:
+    - {name: http, port: 80, targetPort: http}
+    - {name: https, port: 443, targetPort: https}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: caddy-pods
+spec:
+  clusterIP: None
+  selector:
+    app.kubernetes.io/name: caddy
+  ports:
+    - {name: http, port: 8080}
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: caddy
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: caddy
+---
+apiVersion: cert-manager.io/v1
+kind: Issuer
+metadata:
+  name: caddy-fallback
+spec:
+  selfSigned: {}
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: caddy-fallback
+spec:
+  secretName: caddy-fallback
+  issuerRef:
+    name: caddy-fallback
+  subject:
+    organizations: ["Talos lab"]
+  dnsNames:
+    - "*.{{ .Values.address }}.sslip.io"
+    - "*.{{ .Values.domain }}"
+  privateKey:
+    algorithm: ECDSA
+    size: 256
+    rotationPolicy: Always

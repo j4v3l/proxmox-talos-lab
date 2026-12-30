@@ -1,0 +1,38 @@
+image: ghcr.io/serfriz/caddy-crowdsec:2.11.9@sha256:4528f776ffb93f010650934b01e22091c32a59fb460e5f169d3561a006a960fe
+watcherImage: docker.io/library/python:3.14-alpine@sha256:9d944bbbe74e157fd2489f44c5217fdf29c5edde90a11f1a99626570ae0ce193
+bouncerSecret: caddy-bouncers
+address: 192.168.80.30
+domain: lab.home.arpa
+publish: false
+acceptLegacyClass: true
+defaultClass: false
+# Only these named Ingresses and TLS Secrets may be read. Bind each host
+# prefix to its namespace. Named service ports need a number here.
+routes:
+  adguard-home:
+    adguard-home: {prefix: adguard, port: 3000, portName: web}
+  argocd:
+    argo-cd-argocd-server: {prefix: argocd}
+    argocd-alias: {prefix: argocd}
+  cattle-system:
+    rancher: {prefix: rancher, tls: tls-rancher-ingress}
+    rancher-alias: {prefix: rancher}
+  dex:
+    dex: {prefix: dex, tls: dex-tls}
+  forgejo:
+    forgejo: {prefix: git, port: 3000, portName: http}
+  homarr:
+    homarr: {prefix: homarr}
+  lab:
+    whoami: {prefix: whoami, port: 80, portName: http}
+  longhorn-system:
+    longhorn-ingress: {prefix: longhorn}
+  monitoring:
+    monitoring-grafana: {prefix: grafana}
+    monitoring-kube-prometheus-prometheus: {prefix: prometheus}
+  omni:
+    omni: {prefix: omni, tls: omni-web-tls, h2c: true}
+    omni-k8s-proxy: {prefix: kube.omni, tls: omni-web-tls}
+    omni-siderolink: {prefix: siderolink, tls: omni-web-tls, h2c: true}
+  uptime-kuma:
+    uptime-kuma: {prefix: status, port: 80, portName: http}

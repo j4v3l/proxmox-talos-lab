@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: caddy-routes
+data:
+  routes.json: |
+    {{ merge (dict "namespace" .Release.Namespace) (pick .Values "address" "domain" "publish" "defaultClass" "acceptLegacyClass" "routes") | toJson }}
+  Caddyfile: |
+{{ .Files.Get "files/Caddyfile" | indent 4 }}
+  routes.py: |
+{{ .Files.Get "files/routes.py" | indent 4 }}

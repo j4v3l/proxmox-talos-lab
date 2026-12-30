@@ -1,0 +1,50 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: caddy-routes
+automountServiceAccountToken: false
+{{- range $ns, $routes := .Values.routes }}
+{{- $certs := list }}
+{{- range $routes }}
+{{- if .tls }}
+{{- $certs = append $certs .tls }}
+{{- end }}
+{{- end }}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: caddy-routes
+  namespace: {{ $ns }}
+rules:
+  - apiGroups: ["networking.k8s.io"]
+    resources: ["ingresses"]
+    verbs: ["get"]
+    resourceNames: {{ keys $routes | sortAlpha | toJson }}
+  {{- if $.Values.defaultClass }}
+  - apiGroups: ["networking.k8s.io"]
+    resources: ["ingresses/status"]
+    verbs: ["patch"]
+    resourceNames: {{ keys $routes | sortAlpha | toJson }}
+  {{- end }}
+  {{- if $certs }}
+  - apiGroups: [""]
+    resources: ["secrets"]
+    verbs: ["get"]
+    resourceNames: {{ uniq $certs | sortAlpha | toJson }}
+  {{- end }}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: caddy-routes
+  namespace: {{ $ns }}
+subjects:
+  - kind: ServiceAccount
+    name: caddy-routes
+    namespace: {{ $.Release.Namespace }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: caddy-routes
+{{- end }}

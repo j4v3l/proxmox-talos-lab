@@ -1,0 +1,46 @@
+{
+	admin 127.0.0.1:2019
+	persist_config off
+	auto_https off
+	servers {
+		protocols h1 h2
+	}
+	crowdsec {
+		api_url http://crowdsec:8080
+		api_key {$CROWDSEC_API_KEY}
+		ticker_interval 10s
+		metrics_interval 5m
+	}
+}
+
+(access) {
+	log {
+		output stdout
+		format filter {
+			wrap json
+			fields {
+				request>uri regexp "[?].*$" ""
+				request>headers>Referer delete
+				request>headers>X-Api-Key delete
+				request>headers>X-Auth-Token delete
+				request>headers>Authorization delete
+				request>headers>Cookie delete
+				resp_headers>Set-Cookie delete
+				resp_headers>Location delete
+			}
+		}
+	}
+}
+
+http://:8081 {
+	respond /ready 200
+	respond 404
+}
+
+http://:8080 {
+	import access
+	route {
+		crowdsec
+		respond 404
+	}
+}

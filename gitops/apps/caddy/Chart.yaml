@@ -1,0 +1,5 @@
+apiVersion: v2
+name: caddy
+description: Two Caddy ingress replicas with the native CrowdSec HTTP bouncer
+version: 0.1.0
+appVersion: "2.11.9"
