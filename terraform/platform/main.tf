@@ -54,6 +54,7 @@ resource "helm_release" "cilium" {
       k8sServiceHost       = var.cluster_vip
       k8sServicePort       = "6443"
       kubeProxyReplacement = "false"
+      upgradeCompatibility = "1.19"
       ipam = {
         mode = "kubernetes"
       }

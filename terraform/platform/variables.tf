@@ -68,13 +68,13 @@ variable "rancher_bootstrap_password" {
 variable "cilium_chart_version" {
   description = "Cilium Helm chart version."
   type        = string
-  default     = "1.19.4"
+  default     = "1.20.6"
 }
 
 variable "cert_manager_chart_version" {
   description = "cert-manager Helm chart version."
   type        = string
-  default     = "v1.20.2"
+  default     = "v1.21.4"
 }
 
 variable "metallb_chart_version" {
