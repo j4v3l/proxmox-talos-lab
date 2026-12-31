@@ -1,0 +1,167 @@
+# Read the installed Cilium CA. Issue only the relay client certificate.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: hubble-relay-renew
+  namespace: kube-system
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: hubble-relay-renew
+  namespace: kube-system
+  labels:
+    app.kubernetes.io/part-of: cilium
+    helm.sh/chart: cilium-1.20.6
+rules:
+- apiGroups:
+  - ''
+  resources:
+  - secrets
+  verbs:
+  - create
+- apiGroups:
+  - ''
+  resources:
+  - secrets
+  resourceNames:
+  - hubble-relay-client-certs
+  verbs:
+  - update
+- apiGroups:
+  - ''
+  resources:
+  - secrets
+  resourceNames:
+  - cilium-ca
+  verbs:
+  - get
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: hubble-relay-renew
+  namespace: kube-system
+  labels:
+    app.kubernetes.io/part-of: cilium
+    helm.sh/chart: cilium-1.20.6
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: hubble-relay-renew
+subjects:
+- kind: ServiceAccount
+  name: hubble-relay-renew
+  namespace: kube-system
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: hubble-relay-renew
+  namespace: kube-system
+  labels:
+    k8s-app: hubble-relay-renew
+    app.kubernetes.io/name: hubble-relay-renew
+    app.kubernetes.io/part-of: cilium
+    helm.sh/chart: cilium-1.20.6
+spec:
+  schedule: 0 0 1 */4 *
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 1
+  concurrencyPolicy: Forbid
+  jobTemplate:
+    spec:
+      template:
+        metadata:
+          labels:
+            k8s-app: hubble-relay-renew
+        spec:
+          securityContext:
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+          - name: certgen
+            image: quay.io/cilium/certgen:v0.4.15@sha256:2f3b4dc1b2e16e57622a600922bb21d04f17448b68bae494c0c427f6b38fabf4
+            imagePullPolicy: IfNotPresent
+            securityContext:
+              capabilities:
+                drop:
+                - ALL
+              allowPrivilegeEscalation: false
+            command:
+            - /usr/bin/cilium-certgen
+            args:
+            - --ca-generate=true
+            - --ca-reuse-secret
+            - --ca-secret-namespace=kube-system
+            - --ca-secret-name=cilium-ca
+            - --ca-common-name=Cilium CA
+            - --ca-enforce-validity-throughout-leaves-duration=false
+            env:
+            - name: CILIUM_CERTGEN_CONFIG
+              value: "certs:\n- name: hubble-relay-client-certs\n  namespace: kube-system\n  commonName: '*.hubble-relay.cilium.io'\n\
+                \  hosts:\n  - '*.hubble-relay.cilium.io'\n  usage:\n  - signing\n  - key encipherment\n  - client\
+                \ auth\n  validity: 8760h\n"
+            resources:
+              requests:
+                cpu: 5m
+                memory: 16Mi
+              limits:
+                memory: 96Mi
+          hostNetwork: false
+          serviceAccountName: hubble-relay-renew
+          automountServiceAccountToken: true
+          restartPolicy: OnFailure
+      backoffLimit: 2
+      activeDeadlineSeconds: 240
+---
+spec:
+  template:
+    metadata:
+      labels:
+        k8s-app: hubble-relay-renew
+    spec:
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: certgen
+        image: quay.io/cilium/certgen:v0.4.15@sha256:2f3b4dc1b2e16e57622a600922bb21d04f17448b68bae494c0c427f6b38fabf4
+        imagePullPolicy: IfNotPresent
+        securityContext:
+          capabilities:
+            drop:
+            - ALL
+          allowPrivilegeEscalation: false
+        command:
+        - /usr/bin/cilium-certgen
+        args:
+        - --ca-generate=true
+        - --ca-reuse-secret
+        - --ca-secret-namespace=kube-system
+        - --ca-secret-name=cilium-ca
+        - --ca-common-name=Cilium CA
+        - --ca-enforce-validity-throughout-leaves-duration=false
+        env:
+        - name: CILIUM_CERTGEN_CONFIG
+          value: "certs:\n- name: hubble-relay-client-certs\n  namespace: kube-system\n\
+            \  commonName: '*.hubble-relay.cilium.io'\n  hosts:\n  - '*.hubble-relay.cilium.io'\n\
+            \  usage:\n  - signing\n  - key encipherment\n  - client auth\n  validity:\
+            \ 8760h\n"
+        resources:
+          requests:
+            cpu: 5m
+            memory: 16Mi
+          limits:
+            memory: 96Mi
+      hostNetwork: false
+      serviceAccountName: hubble-relay-renew
+      automountServiceAccountToken: true
+      restartPolicy: OnFailure
+  backoffLimit: 2
+  activeDeadlineSeconds: 240
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: hubble-relay-bootstrap
+  namespace: kube-system
