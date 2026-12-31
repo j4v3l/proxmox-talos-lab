@@ -1,0 +1,6 @@
+apiVersion: v2
+name: smallstep
+description: Smallstep issuing CA and cert-manager StepIssuer for Caddy
+type: application
+version: 0.1.0
+appVersion: "0.31.0"

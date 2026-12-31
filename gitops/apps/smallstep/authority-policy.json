@@ -1,0 +1,46 @@
+{
+  "claims": {
+    "defaultTLSCertDuration": "720h",
+    "maxTLSCertDuration": "720h",
+    "disableRenewal": true
+  },
+  "policy": {
+    "x509": {
+      "allow": {
+        "dns": [
+          "adguard.192.168.80.30.sslip.io",
+          "adguard.lab.home.arpa",
+          "argocd.192.168.80.30.sslip.io",
+          "argocd.lab.home.arpa",
+          "changes.192.168.80.30.sslip.io",
+          "changes.lab.home.arpa",
+          "git.192.168.80.30.sslip.io",
+          "git.lab.home.arpa",
+          "grafana.192.168.80.30.sslip.io",
+          "grafana.lab.home.arpa",
+          "homarr.192.168.80.30.sslip.io",
+          "homarr.lab.home.arpa",
+          "hubble.192.168.80.30.sslip.io",
+          "hubble.lab.home.arpa",
+          "krr.192.168.80.30.sslip.io",
+          "krr.lab.home.arpa",
+          "longhorn.192.168.80.30.sslip.io",
+          "longhorn.lab.home.arpa",
+          "ntfy.192.168.80.30.sslip.io",
+          "ntfy.lab.home.arpa",
+          "pdf.192.168.80.30.sslip.io",
+          "pdf.lab.home.arpa",
+          "prometheus.192.168.80.30.sslip.io",
+          "prometheus.lab.home.arpa",
+          "rancher.lab.home.arpa",
+          "status.192.168.80.30.sslip.io",
+          "status.lab.home.arpa",
+          "whoami.192.168.80.30.sslip.io",
+          "whoami.lab.home.arpa",
+          "step-ca.edge.svc.cluster.local"
+        ]
+      },
+      "allowWildcardNames": false
+    }
+  }
+}

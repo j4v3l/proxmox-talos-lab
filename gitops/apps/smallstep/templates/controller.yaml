@@ -1,0 +1,250 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: step-issuer
+  labels:
+    helm.sh/chart: step-issuer-1.12.1
+    app.kubernetes.io/name: step-issuer
+    app.kubernetes.io/instance: step-issuer
+    app.kubernetes.io/version: 0.12.1
+    app.kubernetes.io/managed-by: Helm
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: step-issuer-manager-role
+rules:
+- apiGroups:
+  - ''
+  resources:
+  - events
+  verbs:
+  - create
+  - patch
+- apiGroups:
+  - cert-manager.io
+  resources:
+  - certificaterequests
+  verbs:
+  - get
+  - list
+  - update
+  - watch
+- apiGroups:
+  - cert-manager.io
+  resources:
+  - certificaterequests/status
+  verbs:
+  - get
+  - patch
+  - update
+- apiGroups:
+  - certmanager.step.sm
+  resources:
+  - stepissuers
+  verbs:
+  - get
+  - list
+  - watch
+  - update
+  - patch
+- apiGroups:
+  - certmanager.step.sm
+  resources:
+  - stepclusterissuers
+  verbs:
+  - get
+  - list
+  - watch
+  - update
+  - patch
+- apiGroups:
+  - certmanager.step.sm
+  resources:
+  - stepissuers/status
+  verbs:
+  - get
+  - patch
+  - update
+- apiGroups:
+  - certmanager.step.sm
+  resources:
+  - stepclusterissuers/status
+  verbs:
+  - get
+  - patch
+  - update
+- apiGroups:
+  - coordination.k8s.io
+  resources:
+  - leases
+  verbs:
+  - create
+  - get
+  - list
+  - update
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: step-issuer-approver-role
+rules:
+- apiGroups:
+  - cert-manager.io
+  resources:
+  - signers
+  verbs:
+  - approve
+  resourceNames:
+  - stepissuers.certmanager.step.sm/*
+  - stepclusterissuers.certmanager.step.sm/*
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: step-issuer-manager-rolebinding
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: step-issuer-manager-role
+subjects:
+- kind: ServiceAccount
+  name: step-issuer
+  namespace: edge
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: step-issuer-approver-rolebinding
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: step-issuer-approver-role
+subjects:
+- kind: ServiceAccount
+  name: cert-manager
+  namespace: cert-manager
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: step-issuer-leader-election-role
+  namespace: edge
+rules:
+- apiGroups:
+  - ''
+  resources:
+  - configmaps
+  verbs:
+  - get
+  - list
+  - watch
+  - create
+  - update
+  - patch
+  - delete
+- apiGroups:
+  - ''
+  resources:
+  - configmaps/status
+  verbs:
+  - get
+  - update
+  - patch
+- apiGroups:
+  - ''
+  resources:
+  - events
+  verbs:
+  - create
+- apiGroups:
+  - coordination.k8s.io
+  resources:
+  - leases
+  verbs:
+  - get
+  - create
+  - update
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: step-issuer-leader-election-rolebinding
+  namespace: edge
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: step-issuer-leader-election-role
+subjects:
+- kind: ServiceAccount
+  name: step-issuer
+  namespace: edge
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: step-issuer
+  namespace: edge
+  labels:
+    control-plane: controller-manager
+    helm.sh/chart: step-issuer-1.12.1
+    app.kubernetes.io/name: step-issuer
+    app.kubernetes.io/instance: step-issuer
+    app.kubernetes.io/version: 0.12.1
+    app.kubernetes.io/managed-by: Helm
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      control-plane: controller-manager
+      app.kubernetes.io/name: step-issuer
+      app.kubernetes.io/instance: step-issuer
+  template:
+    metadata:
+      labels:
+        control-plane: controller-manager
+        helm.sh/chart: step-issuer-1.12.1
+        app.kubernetes.io/name: step-issuer
+        app.kubernetes.io/instance: step-issuer
+        app.kubernetes.io/version: 0.12.1
+        app.kubernetes.io/managed-by: Helm
+    spec:
+      serviceAccountName: step-issuer
+      containers:
+      - image: smallstep/step-issuer:0.12.1@sha256:a94eed2d919a817526d2c440b628c7105e2399e5a37c493b6ae0e67c384d81a6
+        imagePullPolicy: IfNotPresent
+        name: manager
+        args:
+        - --metrics-bind-address=:8080
+        - --enable-leader-election
+        command:
+        - /manager
+        securityContext:
+          runAsGroup: 1000
+          runAsUser: 1000
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+        resources:
+          limits:
+            cpu: 100m
+            memory: 128Mi
+          requests:
+            cpu: 100m
+            memory: 50Mi
+        volumeMounts:
+        - name: provisioner
+          mountPath: /var/run/provisioner
+          readOnly: true
+      volumes:
+      - name: provisioner
+        secret:
+          secretName: step-issuer-provisioner
+          defaultMode: 288
+      terminationGracePeriodSeconds: 10
+      securityContext:
+        runAsNonRoot: true
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault

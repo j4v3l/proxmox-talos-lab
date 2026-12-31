@@ -1,0 +1,62 @@
+apiVersion: certmanager.step.sm/v1beta1
+kind: StepIssuer
+metadata:
+  name: lab
+  annotations:
+    argocd.argoproj.io/sync-wave: '1'
+spec:
+  url: https://step-ca.edge.svc.cluster.local:9000
+  caBundle: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSUI0RENDQVdhZ0F3SUJBZ0lRSlJDODNVakxtaHFoMklFMUxiOHFtekFLQmdncWhrak9QUVFEQXpBd01SSXcKRUFZRFZRUUtFd2xVWVd4dmN5Qk1ZV0l4R2pBWUJnTlZCQU1URVZSaGJHOXpJRXhoWWlCU2IyOTBJRU5CTUI0WApEVEkyTVRJek1UQTFNVGN6TUZvWERUTTJNVEl5T0RBMU1UY3pNRm93TURFU01CQUdBMVVFQ2hNSlZHRnNiM01nClRHRmlNUm93R0FZRFZRUURFeEZVWVd4dmN5Qk1ZV0lnVW05dmRDQkRRVEIyTUJBR0J5cUdTTTQ5QWdFR0JTdUIKQkFBaUEySUFCSVVFSGNGRWlMV3BwaG0xUXhDNDA0NGYzU29KL1Nrd25tTGYwRHFUODNxSURHWTFBcXBITnRzLwpHODJhR0xVVFVic0VvTi9maXF3L3FGa29wa3ZzUWN3a2NpbkNvUjQrZTJjWmNtLzZhWkVDbzhpRy9XSzJDOGlwCmpybUlUdjcrR3FORk1FTXdEZ1lEVlIwUEFRSC9CQVFEQWdFR01CSUdBMVVkRXdFQi93UUlNQVlCQWY4Q0FRRXcKSFFZRFZSME9CQllFRlBqUkFBdGZYRzZGakdUdUlOL0NsUVBKY1J4dU1Bb0dDQ3FHU000OUJBTURBMmdBTUdVQwpNUUNvcDBqaFRQaTJwWXorSFVnWlBzcWF2Rk9ydjE5YjJod21SWXVwTm4vMzlQZXZKQTJhKzFGN1pBTHdkY1RTCmFod0NNQzNQL2xnL1M2ZUQ5alRmZjgyOXBqZ2ZDbkc4QU8weUpZNlVDWHhaZUozNldIekwyOEgvMWFPUEhaQTAKS2xpUzFnPT0KLS0tLS1FTkQgQ0VSVElGSUNBVEUtLS0tLQo=
+  provisioner:
+    name: lab-ingress
+    kid: ZVO6oCimoiGl7RClHSCu1dP36de2NOvR7X9_nYPQwDU
+    passwordFile: /var/run/provisioner/password
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: lab-ingress
+  annotations:
+    argocd.argoproj.io/sync-wave: '2'
+spec:
+  secretName: lab-ingress
+  duration: 720h
+  renewBefore: 240h
+  privateKey:
+    algorithm: ECDSA
+    size: 256
+    rotationPolicy: Always
+  issuerRef:
+    name: lab
+    kind: StepIssuer
+    group: certmanager.step.sm
+  dnsNames:
+  - adguard.192.168.80.30.sslip.io
+  - adguard.lab.home.arpa
+  - argocd.192.168.80.30.sslip.io
+  - argocd.lab.home.arpa
+  - changes.192.168.80.30.sslip.io
+  - changes.lab.home.arpa
+  - git.192.168.80.30.sslip.io
+  - git.lab.home.arpa
+  - grafana.192.168.80.30.sslip.io
+  - grafana.lab.home.arpa
+  - homarr.192.168.80.30.sslip.io
+  - homarr.lab.home.arpa
+  - hubble.192.168.80.30.sslip.io
+  - hubble.lab.home.arpa
+  - krr.192.168.80.30.sslip.io
+  - krr.lab.home.arpa
+  - longhorn.192.168.80.30.sslip.io
+  - longhorn.lab.home.arpa
+  - ntfy.192.168.80.30.sslip.io
+  - ntfy.lab.home.arpa
+  - pdf.192.168.80.30.sslip.io
+  - pdf.lab.home.arpa
+  - prometheus.192.168.80.30.sslip.io
+  - prometheus.lab.home.arpa
+  - rancher.lab.home.arpa
+  - status.192.168.80.30.sslip.io
+  - status.lab.home.arpa
+  - whoami.192.168.80.30.sslip.io
+  - whoami.lab.home.arpa
