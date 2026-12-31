@@ -1,0 +1,120 @@
+{
+  "board": "talos-lab",
+  "tiles": {
+    "Operations": [
+      {
+        "name": "Hubble",
+        "description": "Explore Cilium network flows",
+        "icon_url": "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/cilium.svg",
+        "href": "https://hubble.lab.home.arpa"
+      },
+      {
+        "name": "Node metrics",
+        "description": "Inspect kubelet and node exporter scrape health",
+        "icon_url": "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/prometheus.svg",
+        "href": "https://prometheus.lab.home.arpa/targets"
+      },
+      {
+        "name": "ntfy",
+        "description": "Subscribe to talos-lab for Kuma alerts",
+        "icon_url": "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/ntfy.svg",
+        "href": "https://ntfy.lab.home.arpa/talos-lab"
+      },
+      {
+        "name": "Renovate",
+        "description": "Inspect the scheduled dependency checks in Argo CD",
+        "icon_url": "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/renovate.svg",
+        "href": "https://argocd.lab.home.arpa/applications/argocd/renovate"
+      }
+    ],
+    "Certificates & tools": [
+      {
+        "name": "Smallstep CA",
+        "description": "Inspect the issuing service and certificate in Argo CD",
+        "icon_url": "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/step-ca.svg",
+        "href": "https://argocd.lab.home.arpa/applications/argocd/smallstep"
+      },
+      {
+        "name": "KRR",
+        "description": "Review CPU and memory recommendations",
+        "icon_url": "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/kubernetes.svg",
+        "href": "https://krr.lab.home.arpa"
+      },
+      {
+        "name": "ChangeDetection.io",
+        "description": "Watch public pages for changes",
+        "icon_url": "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/changedetection.svg",
+        "href": "https://changes.lab.home.arpa"
+      },
+      {
+        "name": "BentoPDF",
+        "description": "Process PDFs locally in the browser",
+        "icon_url": "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/bentopdf.svg",
+        "href": "https://pdf.lab.home.arpa"
+      }
+    ]
+  },
+  "checks": {
+    "Lab infrastructure": [
+      {
+        "name": "Hubble Relay",
+        "query": "kube_deployment_status_replicas_available{namespace=\"kube-system\",deployment=\"hubble-relay\"}",
+        "expected": "1"
+      },
+      {
+        "name": "Hubble UI",
+        "query": "kube_deployment_status_replicas_available{namespace=\"kube-system\",deployment=\"hubble-ui\"}",
+        "expected": "1"
+      },
+      {
+        "name": "Kubelet metrics",
+        "query": "count(up{job=\"kubelet\"} == 1)",
+        "expected": "10"
+      },
+      {
+        "name": "Node Exporter",
+        "query": "count(up{job=\"node-exporter\"} == 1)",
+        "expected": "5"
+      },
+      {
+        "name": "ntfy",
+        "url": "http://ntfy.lab.svc.cluster.local/v1/health",
+        "keyword": "\"healthy\":true"
+      },
+      {
+        "name": "Renovate",
+        "query": "time() - kube_cronjob_status_last_successful_time{namespace=\"lab\",cronjob=\"renovate\"} < bool 108000",
+        "expected": "1"
+      },
+      {
+        "name": "Smallstep CA",
+        "url": "https://step-ca.edge.svc.cluster.local:9000/health",
+        "keyword": "\"status\":\"ok\"",
+        "ignoreTls": true
+      },
+      {
+        "name": "Unbound lab DNS",
+        "dns": "192.168.80.1",
+        "hostname": "hubble.lab.home.arpa"
+      },
+      {
+        "name": "KRR",
+        "query": "kube_deployment_status_replicas_available{namespace=\"lab\",deployment=\"krr\"}",
+        "expected": "1"
+      }
+    ],
+    "Lab tools": [
+      {
+        "name": "ChangeDetection.io",
+        "query": "kube_deployment_status_replicas_available{namespace=\"lab\",deployment=\"changedetection\"}",
+        "expected": "1"
+      },
+      {
+        "name": "BentoPDF",
+        "url": "https://pdf.192.168.80.30.sslip.io/",
+        "keyword": "BentoPDF",
+        "ignoreTls": true
+      }
+    ]
+  }
+}
