@@ -56,7 +56,7 @@ metadata:
 rules:
   - apiGroups: [""]
     resources: ["secrets"]
-    resourceNames: ["caddy-fallback"]
+    resourceNames: ["caddy-fallback", "lab-ingress"]
     verbs: ["get"]
 ---
 apiVersion: rbac.authorization.k8s.io/v1

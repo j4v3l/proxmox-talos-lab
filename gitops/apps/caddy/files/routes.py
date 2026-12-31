@@ -129,9 +129,15 @@ def render(settings):
                 )
                 if tls != policy.get("tls"):
                     raise ValueError("unexpected TLS reference")
-                ref = (ns, tls) if tls else (settings["namespace"], "caddy-fallback")
+                ref = (ns, tls) if tls else (settings["namespace"], "lab-ingress")
                 if ref not in pairs:
-                    pairs[ref] = certificate(*ref)
+                    try:
+                        pairs[ref] = certificate(*ref)
+                    except HTTPError as exc:
+                        if tls or exc.code != 404:
+                            raise
+                        # Support a fresh cluster while cert-manager issues its first chain.
+                        pairs[ref] = certificate(settings["namespace"], "caddy-fallback")
                 redirect = bool(tls) or policy.get("httpsOnly", False)
                 parts.append(site(host, target, pairs[ref], redirect, policy.get("protected", False)))
                 served.add(host)
