@@ -33,9 +33,24 @@ spec:
         kubeControllerManager:
           enabled: false
         kubelet:
-          enabled: false
+          enabled: true
+          serviceMonitor:
+            interval: 45s
+            cAdvisorInterval: 45s
+            probes: false
         nodeExporter:
-          enabled: false
+          enabled: true
+        prometheus-node-exporter:
+          # Read host metrics without binding port 9100 to each Talos host.
+          namespaceOverride: kube-system
+          hostNetwork: false
+          hostPID: false
+          resources:
+            requests:
+              cpu: 15m
+              memory: 24Mi
+            limits:
+              memory: 96Mi
         grafana:
           deploymentStrategy:
             type: Recreate
@@ -76,6 +91,7 @@ spec:
               - {{ include "talos-lab.labHost" (dict "root" . "name" "prometheus") }}
           prometheusSpec:
             retention: 3d
+            retentionSize: 3GB
             replicas: 1
             serviceMonitorSelectorNilUsesHelmValues: false
             serviceMonitorSelector: {}
@@ -98,9 +114,9 @@ spec:
             resources:
               requests:
                 cpu: 150m
-                memory: 512Mi
+                memory: 768Mi
               limits:
-                memory: 1Gi
+                memory: 1536Mi
   destination:
     server: https://kubernetes.default.svc
     namespace: monitoring
