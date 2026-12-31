@@ -1,0 +1,83 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ntfy
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: ntfy
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: ntfy
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: ntfy
+        image: binwiederhier/ntfy:v2.41.0@sha256:08ef0c00ff7d0d6b2bbd706944fdd3e0da30f317905426ffbc76c3d73d33cb90
+        ports:
+        - name: http
+          containerPort: 8080
+        resources:
+          requests:
+            cpu: 25m
+            memory: 32Mi
+          limits:
+            memory: 128Mi
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+        readinessProbe:
+          httpGet:
+            path: /v1/health
+            port: http
+          periodSeconds: 10
+          timeoutSeconds: 4
+        livenessProbe:
+          tcpSocket:
+            port: http
+          initialDelaySeconds: 60
+          periodSeconds: 30
+        args:
+        - serve
+        env:
+        - name: NTFY_LISTEN_HTTP
+          value: :8080
+        - name: NTFY_BASE_URL
+          value: https://ntfy.lab.home.arpa
+        - name: NTFY_CACHE_FILE
+          value: /var/lib/ntfy/cache.db
+        - name: NTFY_AUTH_FILE
+          value: /var/lib/ntfy/auth.db
+        - name: NTFY_ENABLE_LOGIN
+          value: 'true'
+        - name: NTFY_ENABLE_SIGNUP
+          value: 'false'
+        - name: NTFY_AUTH_DEFAULT_ACCESS
+          value: deny-all
+        - name: NTFY_AUTH_ACCESS
+          value: kuma:talos-lab:write-only
+        - name: NTFY_BEHIND_PROXY
+          value: 'true'
+        envFrom:
+        - secretRef:
+            name: ntfy-auth
+        volumeMounts:
+        - name: data
+          mountPath: /var/lib/ntfy
+      volumes:
+      - name: data
+        persistentVolumeClaim:
+          claimName: ntfy
