@@ -39,6 +39,7 @@ spec:
                   cd /tmp/repo
                   exec renovate --platform=local --dry-run=lookup
               env:
+                - {name: HOME, value: /tmp}
                 - name: RENOVATE_CONFIG_FILE
                   value: /etc/renovate/config.json
                 - name: RENOVATE_TOKEN

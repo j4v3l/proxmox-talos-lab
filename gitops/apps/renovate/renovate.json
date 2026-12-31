@@ -5,7 +5,9 @@
     "dev"
   ],
   "automerge": false,
-  "dependencyDashboard": false,
+  "dependencyDashboard": {
+    "enabled": false
+  },
   "prConcurrentLimit": 2,
   "prHourlyLimit": 1,
   "enabledManagers": [
@@ -33,6 +35,16 @@
       "depNameTemplate": "code.forgejo.org/forgejo-helm/forgejo",
       "datasourceTemplate": "docker",
       "versioningTemplate": "semver"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^gitops\\/apps\\/(ntfy|renovate|smallstep|krr|changedetection|bentopdf|hubble)\\/templates\\/.*\\.yaml$/"
+      ],
+      "matchStrings": [
+        "image: [\\x22\\x27]?(?<depName>[a-z0-9][a-z0-9./_-]+):(?<currentValue>v?\\d+\\.\\d+\\.\\d+)(?:@(?<currentDigest>sha256:[a-f0-9]{64}))?"
+      ],
+      "datasourceTemplate": "docker"
     }
   ]
 }
