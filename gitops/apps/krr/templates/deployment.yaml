@@ -5,7 +5,8 @@ metadata:
 spec:
   replicas: 1
   strategy:
-    type: Recreate
+    type: RollingUpdate
+    rollingUpdate: {maxSurge: 1, maxUnavailable: 0}
   selector:
     matchLabels:
       app.kubernetes.io/name: krr
@@ -16,6 +17,9 @@ spec:
       labels:
         app.kubernetes.io/name: krr
     spec:
+      # Keep batch processing off the smaller worker that hosts Prometheus.
+      nodeSelector:
+        kubernetes.io/hostname: talos-worker-1
       automountServiceAccountToken: true
       securityContext:
         runAsNonRoot: true

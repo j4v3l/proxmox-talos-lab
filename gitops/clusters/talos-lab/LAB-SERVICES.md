@@ -13,6 +13,8 @@ Argo CD tracks the GitHub dev branch. The root chart includes seven additional c
 | [ChangeDetection.io](../../apps/changedetection/) | [Page watches](https://changes.lab.home.arpa/) | Uses HTTP fetching. Network policy permits DNS and web access to public IPv4 destinations. |
 | [BentoPDF](../../apps/bentopdf/) | [PDF tools](https://pdf.lab.home.arpa/) | Processes documents in the browser. No document volume is mounted. |
 
+The two periodic scans run on talos-worker-1, the larger worker. If it is unavailable the scans wait for it.
+
 ## DNS and TLS
 
 Install the [Unbound include](../../apps/smallstep/opnsense/talos-lab-apps.conf) on OPNsense in /usr/local/etc/unbound.opnsense.d. Validate the generated configuration in /var/unbound before reloading. This router file is outside Argo CD. Use the VPN resolver for lab.home.arpa. The existing sslip.io hostnames remain available.

@@ -17,6 +17,9 @@ spec:
           labels:
             app.kubernetes.io/name: renovate
         spec:
+          # Keep batch processing off the smaller worker that hosts Prometheus.
+          nodeSelector:
+            kubernetes.io/hostname: talos-worker-1
           automountServiceAccountToken: false
           restartPolicy: Never
           securityContext:
