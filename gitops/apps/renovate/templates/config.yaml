@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: renovate
+data:
+  config.json: |
+    {{- .Files.Get "renovate.json" | nindent 4 }}

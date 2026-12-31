@@ -1,0 +1,38 @@
+{
+  "onboarding": false,
+  "requireConfig": "ignored",
+  "baseBranchPatterns": [
+    "dev"
+  ],
+  "automerge": false,
+  "dependencyDashboard": false,
+  "prConcurrentLimit": 2,
+  "prHourlyLimit": 1,
+  "enabledManagers": [
+    "custom.regex"
+  ],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^gitops\\/clusters\\/talos-lab\\/templates\\/[^/]+\\.yaml$/"
+      ],
+      "matchStrings": [
+        "repoURL: (?<registryUrl>https://[^\\s]+)\\s+chart: (?<depName>[\\w.-]+)\\s+targetRevision: (?<currentValue>\\d+\\.\\d+\\.\\d+)"
+      ],
+      "datasourceTemplate": "helm"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^gitops\\/clusters\\/talos-lab\\/templates\\/forgejo\\.yaml$/"
+      ],
+      "matchStrings": [
+        "repoURL: (?<registry>code\\.forgejo\\.org/forgejo-helm)\\s+chart: (?<chart>forgejo)\\s+targetRevision: (?<currentValue>\\d+\\.\\d+\\.\\d+)"
+      ],
+      "depNameTemplate": "code.forgejo.org/forgejo-helm/forgejo",
+      "datasourceTemplate": "docker",
+      "versioningTemplate": "semver"
+    }
+  ]
+}

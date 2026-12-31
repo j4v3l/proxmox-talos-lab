@@ -1,0 +1,66 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: renovate
+spec:
+  schedule: "17 4 * * *"
+  timeZone: Etc/UTC
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 2
+  failedJobsHistoryLimit: 2
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      activeDeadlineSeconds: 1200
+      template:
+        metadata:
+          labels:
+            app.kubernetes.io/name: renovate
+        spec:
+          automountServiceAccountToken: false
+          restartPolicy: Never
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+            runAsGroup: 1000
+            fsGroup: 1000
+            seccompProfile: {type: RuntimeDefault}
+          containers:
+            - name: renovate
+              image: ghcr.io/renovatebot/renovate:45.60.4@sha256:c45957525ce50a290d1b140ca5642d15affdcf9ec3580bead9455ba555076a47
+              command: ["/bin/bash", "-ec"]
+              args:
+                - |
+                  if [ -n "${RENOVATE_TOKEN:-}" ]; then
+                    exec renovate --platform=github j4v3l/proxmox-talos-lab
+                  fi
+                  echo "No repo token. Checking dev in read-only mode."
+                  git clone --depth=1 -b dev https://github.com/j4v3l/proxmox-talos-lab.git /tmp/repo
+                  cd /tmp/repo
+                  exec renovate --platform=local --dry-run=lookup
+              env:
+                - name: RENOVATE_CONFIG_FILE
+                  value: /etc/renovate/config.json
+                - name: RENOVATE_TOKEN
+                  valueFrom:
+                    secretKeyRef:
+                      name: renovate-github
+                      key: token
+                      optional: true
+                - name: RENOVATE_ALLOW_SCRIPTS
+                  value: "false"
+                - name: NODE_OPTIONS
+                  value: --max-old-space-size=480
+                - name: RENOVATE_HOST_RULES
+                  value: '[{"hostType":"docker","concurrentRequestLimit":2}]'
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities: {drop: ["ALL"]}
+              resources:
+                requests: {cpu: 50m, memory: 256Mi}
+                limits: {cpu: 750m, memory: 768Mi}
+              volumeMounts:
+                - {name: config, mountPath: /etc/renovate, readOnly: true}
+          volumes:
+            - name: config
+              configMap: {name: renovate}
