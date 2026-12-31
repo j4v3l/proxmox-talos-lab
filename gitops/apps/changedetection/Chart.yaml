@@ -1,0 +1,6 @@
+apiVersion: v2
+name: changedetection
+description: Private web page monitoring with isolated outbound HTTP
+type: application
+version: 0.1.0
+appVersion: "0.71.5"

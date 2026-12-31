@@ -1,0 +1,76 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: changedetection
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: changedetection
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: changedetection
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: changedetection
+        image: ghcr.io/dgtlmoon/changedetection.io:0.71.5@sha256:ec6510a6f983c9e472f88ab063c2b74b50d498b39ca57d0a1dd9c6051222b9be
+        ports:
+        - name: http
+          containerPort: 5000
+        resources:
+          requests:
+            cpu: 25m
+            memory: 128Mi
+          limits:
+            memory: 512Mi
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+        readinessProbe:
+          httpGet:
+            path: /
+            port: http
+          periodSeconds: 10
+          timeoutSeconds: 4
+        livenessProbe:
+          tcpSocket:
+            port: http
+          initialDelaySeconds: 60
+          periodSeconds: 30
+        env:
+        - name: HOME
+          value: /tmp
+        - name: BASE_URL
+          value: https://changes.lab.home.arpa
+        - name: USE_X_SETTINGS
+          value: '1'
+        - name: USE_X_SETTINGS_TRUSTED_PROXIES
+          value: 10.244.0.0/16
+        - name: FETCH_WORKERS
+          value: '1'
+        - name: DISABLE_VERSION_CHECK
+          value: 'true'
+        - name: HIDE_REFERER
+          value: 'true'
+        - name: PYTHONDONTWRITEBYTECODE
+          value: '1'
+        volumeMounts:
+        - name: data
+          mountPath: /datastore
+      volumes:
+      - name: data
+        persistentVolumeClaim:
+          claimName: changedetection

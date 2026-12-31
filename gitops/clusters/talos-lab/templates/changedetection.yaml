@@ -1,0 +1,31 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: changedetection
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "20"
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  source:
+    repoURL: {{ required "gitOpsRepoUrl is required" .Values.gitOpsRepoUrl | quote }}
+    targetRevision: {{ .Values.gitOpsRevision | quote }}
+    path: gitops/apps/changedetection
+    helm:
+      releaseName: changedetection
+      values: |
+        hosts:
+          - {{ include "talos-lab.sslipHost" (dict "root" . "name" "changes") }}
+          - {{ include "talos-lab.labHost" (dict "root" . "name" "changes") }}
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: lab
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true
