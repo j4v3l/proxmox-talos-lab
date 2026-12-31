@@ -1,0 +1,73 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: krr
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: krr
+  template:
+    metadata:
+      annotations:
+        checksum/report: {{ .Files.Get "report.py" | sha256sum }}
+      labels:
+        app.kubernetes.io/name: krr
+    spec:
+      automountServiceAccountToken: true
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: krr
+        image: us-central1-docker.pkg.dev/genuine-flight-317411/robusta/krr:v2.0.0@sha256:333e7137b9c405ab30aca7305ae08444e6ba928acd39c6b11440048d387f71d1
+        ports:
+        - name: http
+          containerPort: 8080
+        resources:
+          requests:
+            cpu: 25m
+            memory: 192Mi
+          limits:
+            memory: 768Mi
+            cpu: 750m
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: http
+          periodSeconds: 10
+          timeoutSeconds: 4
+        livenessProbe:
+          tcpSocket:
+            port: http
+          initialDelaySeconds: 60
+          periodSeconds: 30
+        command:
+        - python
+        - -Bu
+        - /opt/report/report.py
+        env:
+        - name: COLUMNS
+          value: '240'
+        - name: HOME
+          value: /tmp
+        volumeMounts:
+        - name: report
+          mountPath: /opt/report
+          readOnly: true
+      serviceAccountName: krr
+      volumes:
+      - name: report
+        configMap:
+          name: krr-report

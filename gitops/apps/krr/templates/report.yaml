@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: krr-report
+data:
+  report.py: |
+    {{- .Files.Get "report.py" | nindent 4 }}
