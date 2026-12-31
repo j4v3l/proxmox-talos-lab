@@ -22,7 +22,13 @@ routes:
     forgejo: {prefix: git, port: 3000, portName: http}
   homarr:
     homarr: {prefix: homarr}
+  kube-system:
+    hubble: {prefix: hubble, protected: true}
   lab:
+    ntfy: {prefix: ntfy, httpsOnly: true}
+    krr: {prefix: krr, protected: true}
+    changedetection: {prefix: changes, protected: true}
+    bentopdf: {prefix: pdf, httpsOnly: true}
     whoami: {prefix: whoami, port: 80, portName: http}
   longhorn-system:
     longhorn-ingress: {prefix: longhorn}

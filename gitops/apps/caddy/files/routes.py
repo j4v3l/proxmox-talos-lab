@@ -47,7 +47,14 @@ def certificate(namespace, name):
     return f"{stem}.pem {stem}.key"
 
 
-def site(host, target, pair, redirect):
+def site(host, target, pair, redirect, protected=False):
+    auth = ""
+    if protected:
+        digest = Path("/etc/web-auth/hash").read_text().strip()
+        if not re.fullmatch(r"\$2[aby]\$[0-9]{2}\$[./a-zA-Z0-9]{53}", digest):
+            raise ValueError("invalid dashboard credential")
+        auth = f"basic_auth {{\n  labadmin {digest}\n }}"
+        redirect = True
     proxy = f"reverse_proxy {target} {{\n header_up X-Real-IP {{remote_host}}\n }}"
     plain = "redir https://{host}{uri} 308" if redirect else proxy
     return f"""
@@ -63,6 +70,7 @@ https://{host}:8443 {{
  import access
  route {{
   crowdsec
+  {auth}
   {proxy}
  }}
 }}
@@ -124,7 +132,8 @@ def render(settings):
                 ref = (ns, tls) if tls else (settings["namespace"], "caddy-fallback")
                 if ref not in pairs:
                     pairs[ref] = certificate(*ref)
-                parts.append(site(host, target, pairs[ref], bool(tls)))
+                redirect = bool(tls) or policy.get("httpsOnly", False)
+                parts.append(site(host, target, pairs[ref], redirect, policy.get("protected", False)))
                 served.add(host)
             addresses = obj.get("status", {}).get("loadBalancer", {}).get("ingress", [])
             if (

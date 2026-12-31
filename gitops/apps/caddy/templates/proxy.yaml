@@ -83,6 +83,7 @@ spec:
             limits: {memory: 96Mi}
           volumeMounts:
             - {name: rendered, mountPath: /run/edge}
+            - {name: web-auth, mountPath: /etc/web-auth, readOnly: true}
             - {name: templates, mountPath: /etc/edge, readOnly: true}
             - {name: auth, mountPath: /var/run/secrets/kubernetes.io/serviceaccount, readOnly: true}
       volumes:
@@ -93,8 +94,10 @@ spec:
               - configMap:
                   name: kube-root-ca.crt
                   items: [{key: ca.crt, path: ca.crt}]
+        - name: web-auth
+          secret: {secretName: lab-web-auth, defaultMode: 0440}
         - name: templates
-          configMap: {name: caddy-routes}
+          configMap: {name: caddy-routes-v2}
         - name: keys
           secret: {secretName: {{ .Values.bouncerSecret }}, defaultMode: 0440}
         - name: rendered

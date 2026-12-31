@@ -1,7 +1,7 @@
 apiVersion: v1
 kind: ConfigMap
 metadata:
-  name: caddy-routes
+  name: caddy-routes-v2
 data:
   routes.json: |
     {{ merge (dict "namespace" .Release.Namespace) (pick .Values "address" "domain" "publish" "defaultClass" "routes") | toJson }}
